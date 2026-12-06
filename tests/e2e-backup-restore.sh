@@ -165,7 +165,7 @@ test_env_required() {
   out=$(env -i PATH="$PATH" HOME="$HOME" \
     docker compose -f "$DOCKER_COMPOSE_FILE" config 2>&1 || true)
   mv .env.bak .env
-  if echo "$out" | grep -qiE "set in \.env|required|is not set"; then
+  if echo "$out" | grep -iE "set in \.env|required|is not set" >/dev/null; then
     return 0
   fi
   fail "expected a required-variable error from docker compose config, got:"
@@ -226,13 +226,13 @@ test_backup_sql_valid() {
   fi
   local sample
   sample=$(backups_sh "gunzip -c $newest | head -50")
-  if ! echo "$sample" | grep -q "PostgreSQL database dump"; then
+  if ! echo "$sample" | grep "PostgreSQL database dump" >/dev/null; then
     fail "expected 'PostgreSQL database dump' header in first 50 lines"
     echo "--- got: ---" >&2
     echo "$sample" >&2
     return 1
   fi
-  if ! echo "$sample" | grep -qE "CREATE (TABLE|SCHEMA)"; then
+  if ! echo "$sample" | grep -E "CREATE (TABLE|SCHEMA)" >/dev/null; then
     fail "expected CREATE TABLE or CREATE SCHEMA in first 50 lines"
     echo "--- got: ---" >&2
     echo "$sample" >&2
@@ -268,7 +268,7 @@ test_backup_failure_detected() {
     fail "no *.failed file produced during postgres outage"
     return 1
   fi
-  if ! docker logs "$BACKUPS_CONTAINER" 2>&1 | grep -q "Backup FAILED"; then
+  if ! docker logs "$BACKUPS_CONTAINER" 2>&1 | grep "Backup FAILED" >/dev/null; then
     fail "expected 'Backup FAILED' in backups container logs"
     return 1
   fi

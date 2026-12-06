@@ -143,7 +143,7 @@ wait_app() {
   [ -n "$APP_URL" ] || return 0
   while [ "$waited" -lt "$limit" ]; do
     code="$(curl -skL -o /dev/null -w '%{http_code}' "$APP_URL" || true)"
-    if printf '%s' "$code" | grep -qE "^($APP_OK)$"; then return 0; fi
+    if printf '%s' "$code" | grep -E "^($APP_OK)$" >/dev/null; then return 0; fi
     sleep 5; waited=$((waited + 5))
   done
   echo "the application did not answer $APP_URL within ${limit}s (last: $code)" >&2
@@ -178,7 +178,7 @@ wait_backup_started_after() {  # directory variable, file regex, marker minute, 
   while [ "$waited" -lt 900 ]; do
     for f in $(bk_in "$svc" "ls -1 '$dir'" | grep -E -e "$pat" | sort -r); do
       [ "$(printf '%s' "$f" | cycle_of)" \> "$3" ] || continue
-      if docker logs "$(cid "$svc")" 2>&1 | grep -qiF "backup OK: $dir/$f"; then
+      if docker logs "$(cid "$svc")" 2>&1 | grep -iF "backup OK: $dir/$f" >/dev/null; then
         say "backup started after the markers: $f"; return 0
       fi
     done
