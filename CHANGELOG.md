@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_(no unreleased changes yet)_
+### Security
+
+- **`quay.io/keycloak/keycloak:26.8.2` was rebuilt upstream**; the pin moved from `sha256:b12c63c23040…` to `sha256:8671e6d0c04b…`. Same version, same tag, a rebuilt base image — the usual shape of a security fix in a base layer.
 
 ## [1.9.6] - 2026-12-11
 
