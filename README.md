@@ -116,7 +116,7 @@ docker compose -f keycloak-traefik-letsencrypt-docker-compose.yml -p keycloak up
 
 ## Features
 
-- **Keycloak** latest stable (26.8.2) with PostgreSQL 16 backing store.
+- **Keycloak** latest stable (26.8.3) with PostgreSQL 16 backing store.
 - **Traefik v3** reverse proxy with automatic HTTP→HTTPS redirect at entry-point level and Let's Encrypt TLS-ALPN challenge for cert issuance.
 - **Basic-auth protected Traefik dashboard** on a separate hostname.
 - **Optional admin isolation**: a separate hostname for the Admin Console and the `master` realm, the realms the public hostname serves, and a source-address allowlist for the rest. Unset, nothing changes.
