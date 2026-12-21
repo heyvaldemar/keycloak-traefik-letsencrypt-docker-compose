@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_(no unreleased changes yet)_
+### Changed
+
+- **`quay.io/keycloak/keycloak:26.8.3` moved to `quay.io/keycloak/keycloak:26.8.4`.** The freshness check reported the lag; the deploy job booted the stack on the new image before this landed.
 
 ## [1.9.11] - 2026-12-19
 
