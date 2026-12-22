@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_(no unreleased changes yet)_
+
+## [1.9.13] - 2026-12-22
+
 ### Security
 
 - **`quay.io/keycloak/keycloak:26.8.4` was rebuilt upstream**; the pin moved from `sha256:787cf57bff6f…` to `sha256:2fb894a2f22d…`. Same version, same tag, a rebuilt base image — the usual shape of a security fix in a base layer.
@@ -747,7 +751,8 @@ Earlier commits did not follow Keep-a-Changelog. Highlights:
 
 [1.3.0]: https://github.com/heyvaldemar/keycloak-traefik-letsencrypt-docker-compose/releases/tag/v1.3.0
 [1.4.0]: https://github.com/heyvaldemar/keycloak-traefik-letsencrypt-docker-compose/releases/tag/v1.4.0
-[Unreleased]: https://github.com/heyvaldemar/keycloak-traefik-letsencrypt-docker-compose/compare/v1.9.12...HEAD
+[Unreleased]: https://github.com/heyvaldemar/keycloak-traefik-letsencrypt-docker-compose/compare/v1.9.13...HEAD
+[1.9.13]: https://github.com/heyvaldemar/keycloak-traefik-letsencrypt-docker-compose/compare/v1.9.12...v1.9.13
 [1.9.12]: https://github.com/heyvaldemar/keycloak-traefik-letsencrypt-docker-compose/compare/v1.9.11...v1.9.12
 [1.9.11]: https://github.com/heyvaldemar/keycloak-traefik-letsencrypt-docker-compose/compare/v1.9.10...v1.9.11
 [1.9.10]: https://github.com/heyvaldemar/keycloak-traefik-letsencrypt-docker-compose/compare/v1.9.9...v1.9.10
