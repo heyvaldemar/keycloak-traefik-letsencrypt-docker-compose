@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_(no unreleased changes yet)_
+
+## [1.9.15] - 2026-12-31
+
 ### Fixed
 
 - **The pre-restore snapshot is written to the backups volume, not to `/tmp`.** `/tmp` in the backups container is a tmpfs, so the snapshot counted against that container's memory limit (256 MB by default). Restoring over a database whose compressed dump did not fit would stop at the snapshot, before anything was changed, and a snapshot that did fit was lost when the container restarted, although the script calls it your rollback. It is now `pre-restore-<timestamp>.sql.gz` next to the backups: it needs free space for one more dump, pruning never deletes it, and a failed snapshot leaves no partial file. Found by reading the script; the end-to-end test now checks that the snapshot is on disk, is a valid archive and holds the state from before the restore.
@@ -759,7 +763,8 @@ Earlier commits did not follow Keep-a-Changelog. Highlights:
 
 [1.3.0]: https://github.com/heyvaldemar/keycloak-traefik-letsencrypt-docker-compose/releases/tag/v1.3.0
 [1.4.0]: https://github.com/heyvaldemar/keycloak-traefik-letsencrypt-docker-compose/releases/tag/v1.4.0
-[Unreleased]: https://github.com/heyvaldemar/keycloak-traefik-letsencrypt-docker-compose/compare/v1.9.14...HEAD
+[Unreleased]: https://github.com/heyvaldemar/keycloak-traefik-letsencrypt-docker-compose/compare/v1.9.15...HEAD
+[1.9.15]: https://github.com/heyvaldemar/keycloak-traefik-letsencrypt-docker-compose/compare/v1.9.14...v1.9.15
 [1.9.14]: https://github.com/heyvaldemar/keycloak-traefik-letsencrypt-docker-compose/compare/v1.9.13...v1.9.14
 [1.9.13]: https://github.com/heyvaldemar/keycloak-traefik-letsencrypt-docker-compose/compare/v1.9.12...v1.9.13
 [1.9.12]: https://github.com/heyvaldemar/keycloak-traefik-letsencrypt-docker-compose/compare/v1.9.11...v1.9.12
