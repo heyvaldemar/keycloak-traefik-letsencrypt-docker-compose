@@ -257,7 +257,7 @@ services:
 3. **Prompts for selection**: you copy-paste the filename. The script rejects typos / path-traversal by validating the selection against the listed filenames.
 4. **Integrity-checks** the selected archive via `gunzip -t`. A corrupt archive is caught here, before anything is touched.
 5. **Requires `DESTROY` confirmation**: typing anything else (including empty) aborts without changes.
-6. **Creates a pre-restore snapshot** of the CURRENT database state at `/tmp/pre-restore-<timestamp>.gz` inside the backups container. This is your rollback if the restore produces a broken DB.
+6. **Creates a pre-restore snapshot** of the CURRENT database state at `pre-restore-<timestamp>.sql.gz` on the backups volume, next to the backups. This is your rollback if the restore produces a broken DB. It needs free space for one more dump, and pruning never deletes it: remove it yourself once you are satisfied.
 7. **Stops Keycloak**, drops + recreates the database, pipes the selected backup into `psql`.
 8. **Starts Keycloak**, waits up to 2 minutes for the healthcheck to report `healthy`, then runs a sanity query confirming the `public` schema has tables.
 
@@ -279,7 +279,7 @@ The script uses the `PGPASSWORD` inherited from the backups container, so no cre
 | **RPO** (max data loss) | 24 hours (one `KEYCLOAK_BACKUP_INTERVAL`) | Reduce `KEYCLOAK_BACKUP_INTERVAL` (e.g. `1h`) |
 | **RTO** (typical restore time) | 1-3 minutes on a small DB; scales with DB size | Keep Keycloak state lean (realms + clients only, ship audit logs elsewhere) |
 | **Backup retention** | 7 days (one `PRUNE_DAYS`) | Increase `KEYCLOAK_POSTGRES_BACKUP_PRUNE_DAYS` |
-| **Pre-restore snapshot** | Automatic before every restore, kept at `/tmp/pre-restore-*.gz` inside the backups container | - |
+| **Pre-restore snapshot** | Automatic before every restore, kept as `pre-restore-*.sql.gz` on the backups volume until you delete it | - |
 
 ## Unattended updates
 
