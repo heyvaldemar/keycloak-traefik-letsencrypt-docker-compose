@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_(no unreleased changes yet)_
+### Fixed
+
+- **The pre-restore snapshot is written to the backups volume, not to `/tmp`.** `/tmp` in the backups container is a tmpfs, so the snapshot counted against that container's memory limit (256 MB by default). Restoring over a database whose compressed dump did not fit would stop at the snapshot, before anything was changed, and a snapshot that did fit was lost when the container restarted, although the script calls it your rollback. It is now `pre-restore-<timestamp>.sql.gz` next to the backups: it needs free space for one more dump, pruning never deletes it, and a failed snapshot leaves no partial file. Found by reading the script; the end-to-end test now checks that the snapshot is on disk, is a valid archive and holds the state from before the restore.
 
 ## [1.9.14] - 2026-12-23
 

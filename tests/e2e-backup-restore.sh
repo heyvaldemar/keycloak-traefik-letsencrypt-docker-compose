@@ -320,6 +320,27 @@ test_restore_roundtrip() {
     return 1
   fi
   echo "  marker absent after restore — backup is genuinely restorable"
+
+  # The rollback the script promises: on disk rather than in the container's
+  # memory (a tmpfs is lost on restart and counts against the memory limit),
+  # readable, and holding the state from BEFORE the restore, marker included.
+  local snapshot fs held
+  snapshot=$(backups_sh "ls -1 ${BACKUPS_PATH}/pre-restore-*.sql.gz 2>/dev/null" | tail -1)
+  if [[ -z "$snapshot" ]]; then
+    fail "no pre-restore snapshot on the backups volume"
+    return 1
+  fi
+  fs=$(backups_sh "stat -f -c %T $snapshot" | tr -d '[:space:]')
+  if [[ -z "$fs" || "$fs" == "tmpfs" ]]; then
+    fail "the pre-restore snapshot is not on a disk (filesystem: '${fs}')"
+    return 1
+  fi
+  held=$(backups_sh "gunzip -c $snapshot | grep -c 'CREATE TABLE public.restore_test '" | tr -d '[:space:]')
+  if [[ "$held" != "1" ]]; then
+    fail "the pre-restore snapshot does not hold the state from before the restore (found: '${held}')"
+    return 1
+  fi
+  echo "  pre-restore snapshot on ${fs}, holds the marker: $(basename "$snapshot")"
   return 0
 }
 

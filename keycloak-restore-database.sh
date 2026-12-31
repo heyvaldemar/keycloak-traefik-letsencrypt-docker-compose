@@ -11,9 +11,10 @@
 #   3. Requires you to type DESTROY (exactly, all caps) to confirm the
 #      destructive operation. Any other input aborts without changes.
 #   4. Captures a pre-restore snapshot of the CURRENT database state to
-#      `/tmp/pre-restore-<timestamp>.gz` inside the backups container
-#      before dropping the live DB. If the restore produces a broken DB,
-#      the snapshot is your rollback.
+#      `pre-restore-<timestamp>.sql.gz` on the backups volume, next to the
+#      backups, before dropping the live DB. If the restore produces a broken
+#      DB, the snapshot is your rollback. It needs free space there for one
+#      more dump, and pruning never deletes it.
 #   5. After restore, waits for the Keycloak healthcheck to report `healthy`
 #      and runs a sanity query confirming the public schema has tables.
 #      If either check fails, prints the command to recover from the
@@ -134,7 +135,7 @@ echo "WARNING: this will DROP the current '$KEYCLOAK_DB_NAME' database and REPLA
 echo "         contents with $SELECTED_BACKUP."
 echo
 echo "         A pre-restore snapshot of the CURRENT database state will be saved to"
-echo "         /tmp/pre-restore-<timestamp>.gz inside the backups container ($KEYCLOAK_BACKUPS_CONTAINER)"
+echo "         ${BACKUP_PATH}pre-restore-<timestamp>.sql.gz on the backups volume"
 echo "         BEFORE the drop. If the restore produces a broken database, that snapshot"
 echo "         is your rollback — the script will print the exact recovery command if needed."
 echo
@@ -150,13 +151,19 @@ fi
 
 # --- Pre-restore snapshot ---
 
-SNAPSHOT_NAME="pre-restore-$(date +%Y-%m-%d_%H-%M-%S).gz"
-SNAPSHOT_PATH="/tmp/${SNAPSHOT_NAME}"
+# On the backups volume, not in /tmp: /tmp in that container is a tmpfs. The
+# snapshot there counted against the container's memory limit, so a database
+# whose dump did not fit could not be restored over at all, and a rollback copy
+# that did fit was gone as soon as the container restarted.
+SNAPSHOT_NAME="pre-restore-$(date +%Y-%m-%d_%H-%M-%S).sql.gz"
+SNAPSHOT_PATH="${BACKUP_PATH}${SNAPSHOT_NAME}"
 
 echo "--> Creating pre-restore snapshot: ${SNAPSHOT_PATH} (inside $KEYCLOAK_BACKUPS_CONTAINER)"
 if ! docker exec "$KEYCLOAK_BACKUPS_CONTAINER" sh -c \
     "set -o pipefail; pg_dump -h postgres -p 5432 -d $KEYCLOAK_DB_NAME -U $KEYCLOAK_DB_USER | gzip > $SNAPSHOT_PATH"; then
-  echo "Error: failed to create pre-restore snapshot. Aborting — no changes made." >&2
+  docker exec "$KEYCLOAK_BACKUPS_CONTAINER" rm -f "$SNAPSHOT_PATH" || true
+  echo "Error: failed to create pre-restore snapshot. Aborting — the database was not touched." >&2
+  echo "       Check the free space on the backups volume: the snapshot needs room for one more dump." >&2
   exit 1
 fi
 echo "    Snapshot created."
